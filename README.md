@@ -1,8 +1,12 @@
-# Secure CI/CD Pipeline
+# Secure CI/CD Pipeline with Kubernetes Deployment
 
-A small Flask app with a GitHub Actions pipeline that checks security on every push and pull request.
+A small Flask app with a GitHub Actions pipeline that scans for security issues on every push and then deploys the app to a Kubernetes cluster.
 
-## Pipeline steps
+## Pipeline flow
+
+Code push -> security scans -> Docker build -> deploy to Kubernetes -> smoke test
+
+## Job 1: security-pipeline
 
 | Step | Tool | What it checks |
 |------|------|----------------|
@@ -13,23 +17,46 @@ A small Flask app with a GitHub Actions pipeline that checks security on every p
 
 The pipeline fails if a fixable CRITICAL or HIGH vulnerability or a secret is found.
 
-## Security practices used
+## Job 2: deploy-kubernetes
+
+Runs only if Job 1 passes.
+
+| Step | What happens |
+|------|--------------|
+| Create cluster | A temporary Kubernetes cluster is created with kind |
+| Deploy | Manifests in the k8s folder are applied (Deployment with 2 replicas and a Service) |
+| Rollout check | Waits until all pods are ready |
+| Smoke test | Calls the /health endpoint through the Service |
+
+## Security and reliability practices
 
 - Container runs as a non-root user
-- Slim base image to reduce attack surface
+- Slim base image, OS packages patched during build
 - Pinned dependency versions
 - Workflow runs with read-only token permissions
+- Kubernetes: no privilege escalation, all Linux capabilities dropped, CPU and memory limits, readiness and liveness probes, rolling updates with zero unavailable pods
 
 ## Run locally
+
+Without Docker:
+
+```
+cd app
+pip install -r requirements.txt
+python app.py
+```
+
+With Docker:
 
 ```
 docker build -t secure-cicd-app .
 docker run -p 8080:8080 secure-cicd-app
 ```
 
-Open http://localhost:8080 and http://localhost:8080/health
+Open http://127.0.0.1:8080 and http://127.0.0.1:8080/health
 
 ## Next steps
 
 - Add SonarQube code quality scan
-- Deploy to Kubernetes with Terraform
+- Provision cloud infrastructure with Terraform
+- Add Prometheus and Grafana monitoring
