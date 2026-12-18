@@ -37,3 +37,37 @@ jobs:
           scan-type: fs
           scanners: secret
           exit-code: "1"
+
+  deploy-kubernetes:
+    needs: security-pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t secure-cicd-app:ci .
+
+      - name: Create Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: kind
+
+      - name: Load image into cluster
+        run: kind load docker-image secure-cicd-app:ci --name kind
+
+      - name: Deploy manifests
+        run: kubectl apply -f k8s/
+
+      - name: Wait for rollout
+        run: kubectl rollout status deployment/secure-cicd-app --timeout=120s
+
+      - name: Smoke test
+        run: |
+          kubectl port-forward service/secure-cicd-app 8080:80 &
+          sleep 5
+          curl --fail http://localhost:8080/health
+
+      - name: Show cluster state
+        if: always()
+        run: kubectl get pods,svc -o wide
