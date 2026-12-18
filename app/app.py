@@ -2,6 +2,8 @@ from flask import Flask, jsonify
 
 app = Flask(__name__)
 
+password = "supersecret123"  # TEST: hardcoded password, pipeline should fail
+
 
 @app.get("/")
 def home():
