@@ -17,6 +17,7 @@ spec:
       labels:
         app: secure-cicd-app
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: app
           image: secure-cicd-app:ci
@@ -33,9 +34,11 @@ spec:
             requests:
               cpu: 50m
               memory: 64Mi
+              ephemeral-storage: 64Mi
             limits:
               cpu: 250m
               memory: 128Mi
+              ephemeral-storage: 128Mi
           readinessProbe:
             httpGet:
               path: /health
