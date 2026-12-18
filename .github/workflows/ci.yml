@@ -24,7 +24,7 @@ jobs:
         run: docker build -t secure-cicd-app:${{ github.sha }} .
 
       - name: Image vulnerability scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           image-ref: secure-cicd-app:${{ github.sha }}
           severity: CRITICAL,HIGH
@@ -32,7 +32,7 @@ jobs:
           exit-code: "1"
 
       - name: Secret scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           scan-type: fs
           scanners: secret
