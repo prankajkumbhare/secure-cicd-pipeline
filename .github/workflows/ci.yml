@@ -13,18 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Static code scan (Bandit)
         run: |
-          pip install bandit
+          pip install --only-binary :all: bandit==1.9.4
           bandit -r app
 
       - name: Build Docker image
         run: docker build -t secure-cicd-app:${{ github.sha }} .
 
       - name: Image vulnerability scan (Trivy)
-        uses: aquasecurity/trivy-action@v0.35.0
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           image-ref: secure-cicd-app:${{ github.sha }}
           severity: CRITICAL,HIGH
@@ -32,7 +32,7 @@ jobs:
           exit-code: "1"
 
       - name: Secret scan (Trivy)
-        uses: aquasecurity/trivy-action@v0.35.0
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           scan-type: fs
           scanners: secret
@@ -43,13 +43,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Build Docker image
         run: docker build -t secure-cicd-app:ci .
 
       - name: Create Kubernetes cluster (kind)
-        uses: helm/kind-action@v1
+        uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1
         with:
           cluster_name: kind
 
