@@ -1,6 +1,7 @@
 from flask import Flask, jsonify
 
-app = Flask(__name__)
+# NOSONAR: read-only JSON API with GET routes only, no forms or state changes, so CSRF protection is not needed
+app = Flask(__name__)  # NOSONAR
 
 
 @app.get("/")
